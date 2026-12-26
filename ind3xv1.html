@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070c16">
+  <title>Morse lumineux — entraînement</title>
+  <style>
+    :root { color-scheme: dark; --bg: #070c16; --panel: #0e1625; --panel-light: #152034; --line: #a9c4ff1a; --ink: #edf2fb; --muted: #95a3bb; --accent: #57d68d; --red: #ff8f87; --ease: cubic-bezier(.2,.8,.2,1); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: radial-gradient(70rem 36rem at 50% -8rem, color-mix(in srgb, var(--accent), transparent 90%), transparent 70%) no-repeat, var(--bg); font: 16px/1.5 ui-rounded, "SF Pro Rounded", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+    main { width: min(920px, 100%); margin: 0 auto; padding: 18px 18px 56px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .card { background: linear-gradient(180deg, #111b2e, var(--panel) 260px); border: 1px solid var(--line); border-radius: 28px; padding: 26px; box-shadow: 0 30px 80px #0007; animation: enter .4s var(--ease); }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+    .tabs { position: sticky; top: 10px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); width: min(520px, 100%); margin: 0 auto 18px; padding: 5px; border-radius: 999px; background: #0e1625e6; border: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 999px; background: var(--accent); transform: translateX(calc(var(--tab, 0) * 100%)); transition: transform .38s var(--ease); }
+    .tab-button { position: relative; background: transparent; color: var(--muted); border-radius: 999px; padding: 10px 6px; font-size: .92rem; }
+    .tab-button[aria-selected="true"] { color: #06120b; }
+    button { border: 0; border-radius: 12px; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--accent), var(--panel) 82%); padding: 11px 17px; font: inherit; font-weight: 700; transition: transform .2s var(--ease), filter .2s, box-shadow .2s; }
+    button:hover:not(:disabled) { filter: brightness(1.14); transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: scale(.97); }
+    button:disabled { opacity: .45; cursor: default; }
+    .tab-button:hover:not(:disabled) { transform: none; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button.primary { background: var(--accent); color: #06120b; min-width: 180px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent), transparent 72%); }
+    button.subtle { background: transparent; border: 1px solid color-mix(in srgb, var(--accent), var(--panel) 60%); }
+    .lamp-wrap { display: grid; place-items: center; padding: 26px 10px 14px; }
+    .lamp {
+      width: 130px; aspect-ratio: 1; border-radius: 50%;
+      background: #1c2720;
+      border: 5px solid #29382e; box-shadow: 0 5px 16px #0005;
+      transition: none;
+    }
+    .lamp.on { background: var(--accent); border-color: color-mix(in srgb, var(--accent), white 18%); box-shadow: 0 0 12px color-mix(in srgb, var(--accent), transparent 25%), 0 0 25px color-mix(in srgb, var(--accent), transparent 55%); }
+    .lamp-label { color: var(--muted); margin-top: 24px; min-height: 24px; font-size: .92rem; }
+    label { font-weight: 650; }
+    #answer, #quickAnswer, select { border: 1px solid #33456a; border-radius: 12px; background: #080e1a; color: var(--ink); font: inherit; transition: border-color .2s, box-shadow .2s; }
+    #answer:focus, #quickAnswer:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 82%); }
+    #answer { flex: 1; min-width: 0; padding: 13px 16px; font-size: 1.15rem; letter-spacing: .12em; text-transform: uppercase; }
+    #answer::placeholder { text-transform: none; letter-spacing: normal; }
+    .answer-area { width: min(620px, 100%); margin: 0 auto; padding-bottom: 20px; }
+    .answer-row { display: flex; gap: 10px; }
+    .answer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .answer-actions button { flex: 1; }
+    #reveal { display: none; margin-top: 8px; }
+    #transcription { white-space: pre-line; font-family: ui-monospace, Menlo, monospace; letter-spacing: .12em; }
+    #feedback { min-height: 26px; margin-top: 9px; font-weight: 650; }
+    .good { color: var(--accent); } .bad { color: var(--red); }
+    #feedback.good, #quickFeedback.good { animation: pop .35s var(--ease); }
+    #feedback.bad, #quickFeedback.bad { animation: shake .35s; }
+    @keyframes pop { from { opacity: 0; transform: scale(.9); } }
+    @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+    .score { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 8px; }
+    .letter-picker, .block { margin: 0 0 16px; padding: 18px; border-radius: 20px; background: var(--panel-light); }
+    .picker-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .picker-actions { display: flex; gap: 8px; }
+    .picker-actions button { padding: 7px 11px; font-size: .85rem; }
+    .letter-grid { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+    .number-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .prosign-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 7px; margin-top: 10px; }
+    .prosign-title { display: block; margin-top: 18px; }
+    .letter-choice { position: relative; }
+    .letter-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .letter-choice span { display: grid; place-items: center; min-height: 42px; border: 1px solid #33456a; border-radius: 11px; color: var(--muted); font-weight: 750; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s var(--ease); }
+    .letter-choice span:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .letter-choice input:checked + span { background: var(--accent); color: #06120b; border-color: var(--accent); }
+    .letter-choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .overline { text-decoration: overline; }
+    .selection-count, .hint, .note { color: var(--muted); font-size: .83rem; margin-top: 8px; }
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .control { background: var(--panel-light); padding: 16px; border-radius: 20px; }
+    .control-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    output { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 750; }
+    input[type="range"] { accent-color: var(--accent); width: 100%; margin: 12px 0 0; }
+    .extra-options { margin-top: 16px; display: grid; gap: 10px; }
+    .option-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-radius: 16px; background: var(--panel-light); }
+    .option-copy { display: grid; } .option-copy span { color: var(--muted); font-size: .85rem; }
+    .option-row input[type="checkbox"] { appearance: none; width: 46px; height: 26px; flex: 0 0 auto; border-radius: 99px; background: #2b3a57; position: relative; cursor: pointer; transition: background .25s; }
+    .option-row input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); }
+    .option-row input[type="checkbox"]:checked { background: var(--accent); }
+    .option-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+    .option-row input[type="color"] { width: 48px; height: 38px; padding: 3px; border: 1px solid #33456a; border-radius: 10px; background: #080e1a; cursor: pointer; }
+    .quick-card { text-align: center; }
+    .quick-scores, .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .quick-scores { width: min(450px, 100%); margin: 0 auto; }
+    .quick-score, .tile { padding: 13px 16px; border-radius: 18px; background: var(--panel-light); }
+    .quick-score span, .tile span { display: block; color: var(--muted); font-size: .82rem; line-height: 1.3; }
+    .quick-score strong, .tile strong { display: block; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+    .quick-score strong.bump { animation: bump .4s var(--ease); }
+    @keyframes bump { 40% { transform: scale(1.3); color: var(--accent); } }
+    .quick-answer { width: min(380px, 100%); margin: 0 auto; }
+    #quickAnswer { width: 100%; text-align: center; text-transform: uppercase; font-size: 1.8rem; font-weight: 750; padding: 11px; }
+    .quick-prosign-options { margin-top: 12px; }
+    .quick-prosign-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .quick-prosign-buttons button { min-width: 58px; padding: 8px 11px; }
+    #quickFeedback { min-height: 28px; margin: 10px 0 6px; font-weight: 700; }
+    #quickStart { min-width: 220px; } #soundToggle { margin-top: 10px; }
+    .missed-letters { margin: 24px auto 0; width: min(620px, 100%); padding-top: 18px; border-top: 1px solid var(--line); text-align: left; }
+    .miss-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .miss-item { display: inline-flex; gap: 8px; padding: 6px 11px; border-radius: 10px; background: var(--panel-light); }
+    .miss-item strong { color: var(--accent); }
+    .quick-mode { width: min(450px, 100%); margin: 16px auto 0; text-align: left; }
+    h2 { font-size: 1.05rem; margin: 26px 0 12px; } .stats h2:first-child, .block h2 { margin-top: 0; }
+    .tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .block { margin-top: 16px; }
+    .bars { display: flex; align-items: flex-end; gap: 5px; height: 120px; }
+    .bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: .68rem; color: var(--muted); }
+    .bar i { display: block; width: 100%; max-width: 30px; min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--accent); transform-origin: bottom; animation: grow .6s var(--ease) both; }
+    @keyframes grow { from { transform: scaleY(0); } }
+    .heat { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+    .cell { text-align: center; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--line); }
+    .cell b { display: block; } .cell small { color: var(--muted); font-size: .7rem; }
+    .table-wrap { max-height: 420px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
+    th, td { padding: 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { position: sticky; top: 0; background: var(--panel-light); }
+    th button { background: none; padding: 2px; color: var(--muted); font-size: .82rem; }
+    th[aria-sort] button { color: var(--accent); }
+    select { padding: 7px 10px; margin-bottom: 10px; }
+    @media (max-width: 600px) { main { padding: 12px 11px 40px; } .card { padding: 16px; border-radius: 22px; } .controls { grid-template-columns: 1fr; } .answer-row { flex-direction: column; } .lamp { width: 112px; } .letter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } .number-grid { grid-template-columns: repeat(5, 1fr); } .block, .letter-picker { padding: 13px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+    .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    .levels button { padding: 9px 4px; }
+    .levels button[aria-pressed="true"] { background: var(--accent); color: #06120b; }
+    .smart-row { margin-top: 10px; background: #0e1625; }
+    @media (max-width: 420px) { .levels { grid-template-columns: repeat(2, 1fr); } }
+    .keyboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin: 12px 0; }
+    .keyboard button { min-height: 46px; min-width: 0; padding: 4px 2px; font-size: 1.1rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .keyboard .wide { grid-column: span 3; font-size: .9rem; }
+    .quick-answer:has(.keyboard:not([hidden])) { width: min(560px, 100%); }
+    .touch-keys #quickAnswer { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+    @media (max-width: 600px) { .touch-keys #quickPanel .lamp-wrap { padding: 12px 10px 4px; } .touch-keys #quickPanel .lamp { width: 92px; } .touch-keys #quickPanel .lamp-label { margin-top: 10px; } .touch-keys .quick-score { padding: 6px 12px; } .touch-keys .quick-score strong { font-size: 1.35rem; } }
+    .quick-scores { scroll-margin-top: 8px; }
+    .touch-keys .tabs { position: static; }
+    .touch-keys .keyboard { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; margin: 6px 0 10px; }
+    .touch-keys .keyboard button { min-height: 44px; }
+    .touch-keys .keyboard button:hover:not(:disabled) { filter: none; transform: none; }
+    .touch-keys .keyboard button:active:not(:disabled) { transform: scale(.94); }
+    .touch-keys #quickFeedback { margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">Morse visuel SCOTT</h1>
+    <div class="tabs" role="tablist" aria-label="Mode d’entraînement">
+      <button class="tab-button" id="practiceTab" type="button" role="tab" aria-selected="true" aria-controls="practicePanel">Entraînement</button>
+      <button class="tab-button" id="quickTab" type="button" role="tab" aria-selected="false" aria-controls="quickPanel">Révision rapide</button>
+      <button class="tab-button" id="statsTab" type="button" role="tab" aria-selected="false" aria-controls="statsPanel">Statistiques</button>
+    </div>
+
+    <section class="card" id="practicePanel" role="tabpanel" aria-labelledby="practiceTab" aria-label="Entraînement au morse lumineux">
+      <div class="lamp-wrap" aria-live="polite">
+        <div class="lamp" id="lamp" role="img" aria-label="Lampe éteinte"></div>
+        <div class="lamp-label" id="lampLabel">Prêt quand tu l’es</div>
+      </div>
+
+      <div class="answer-area">
+        <label class="sr-only" for="answer">Ta réponse</label>
+        <div class="answer-row">
+          <input id="answer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tape les lettres ou chiffres entendus…" aria-describedby="feedback">
+          <button id="check">Vérifier</button>
+        </div>
+        <div class="answer-actions">
+          <button class="primary" id="play">▶ Recevoir un message</button>
+          <button id="replay">↻ Rejouer</button>
+        </div>
+        <div class="keyboard" id="practiceKeys" role="group" aria-label="Clavier à l’écran" hidden></div>
+        <div id="feedback" role="status" aria-live="polite"></div>
+        <button type="button" class="subtle" id="reveal">Voir la transcription</button>
+        <div id="transcription" hidden></div>
+        <div class="score" id="score">Messages réussis : 0</div>
+      </div>
+
+      <section class="letter-picker" aria-labelledby="pickerTitle">
+        <div class="picker-heading">
+          <strong id="pickerTitle">Caractères à étudier</strong>
+          <div class="picker-actions">
+            <button type="button" class="subtle" id="selectAll">Tout sélectionner</button>
+            <button type="button" class="subtle" id="selectNone">Tout effacer</button>
+          </div>
+        </div>
+        <div class="levels" id="levels" role="group" aria-label="Niveaux prédéfinis">
+          <button type="button" class="subtle" data-level="1">Niveau 1</button>
+          <button type="button" class="subtle" data-level="2">Niveau 2</button>
+          <button type="button" class="subtle" data-level="3">Niveau 3</button>
+          <button type="button" class="subtle" data-level="4">Niveau 4</button>
+        </div>
+        <label class="option-row smart-row" for="smartMode">
+          <span class="option-copy"><strong>Révision intelligente</strong><span>Les caractères que tu rates reviennent plus souvent.</span></span>
+          <input id="smartMode" type="checkbox">
+        </label>
+        <div class="letter-grid" id="letterGrid" role="group" aria-label="Choisir les lettres à étudier"></div>
+        <strong class="prosign-title">Chiffres</strong>
+        <div class="letter-grid number-grid" id="numberGrid" role="group" aria-label="Choisir les chiffres à étudier"></div>
+        <strong class="prosign-title">Ponctuation</strong>
+        <div class="letter-grid" id="punctGrid" role="group" aria-label="Choisir la ponctuation à étudier"></div>
+        <strong class="prosign-title">Prosignes et signaux spéciaux</strong>
+        <div class="prosign-grid" id="prosignGrid" role="group" aria-label="Choisir les prosignes à réviser"></div>
+        <div class="selection-count" id="selectionCount" aria-live="polite"></div>
+      </section>
+
+      <div class="controls">
+        <div class="control">
+          <div class="control-top"><label for="speed">Vitesse des signaux</label><output id="speedOut" for="speed">235 / 775 ms (· / −)</output></div>
+          <input id="speed" type="range" min="100" max="600" step="25" value="250">
+          <div class="hint">Le point est un peu raccourci et le trait un peu allongé.</div>
+        </div>
+        <div class="control">
+          <div class="control-top"><label for="gap">Pause entre les lettres</label><output id="gapOut" for="gap">3 unités</output></div>
+          <input id="gap" type="range" min="3" max="10" step="1" value="4">
+          <div class="hint">Une unité correspond à la durée d’un point.</div>
+        </div>
+      </div>
+
+      <section class="extra-options" aria-label="Options supplémentaires">
+        <label class="option-row" for="longMessage">
+          <span class="option-copy"><strong>Message long</strong><span>20 lignes de 5 lettres, séparées par le signal « .. .. » (deux I).</span></span>
+          <input id="longMessage" type="checkbox">
+        </label>
+        <label class="option-row" for="themeColor">
+          <span class="option-copy"><strong>Couleur de l’application</strong><span>Modifie la couleur des boutons, accents et de la lampe.</span></span>
+          <input id="themeColor" type="color" value="#57d68d" aria-label="Choisir la couleur du thème">
+        </label>
+        <label class="option-row" for="rgbMode">
+          <span class="option-copy"><strong>Mode RGB</strong><span>Fait défiler les couleurs du thème en continu.</span></span>
+          <input id="rgbMode" type="checkbox">
+        </label>
+      </section>
+    </section>
+
+    <section class="card quick-card" id="quickPanel" role="tabpanel" aria-labelledby="quickTab" aria-label="Révision rapide" hidden>
+      <div class="quick-scores" aria-live="polite">
+        <div class="quick-score"><span>Série actuelle</span><strong id="currentStreak">0</strong></div>
+        <div class="quick-score"><span>Meilleur score</span><strong id="bestStreak">0</strong></div>
+      </div>
+      <div class="lamp-wrap" aria-live="polite">
+        <div class="lamp" id="quickLamp" role="img" aria-label="Lampe éteinte"></div>
+        <div class="lamp-label" id="quickLampLabel">Lance la révision quand tu es prêt.</div>
+      </div>
+      <div class="quick-answer">
+        <label class="sr-only" for="quickAnswer">Ta réponse</label>
+        <input id="quickAnswer" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="3" placeholder="?" disabled>
+        <div class="quick-prosign-options" id="quickProsignOptions" hidden>
+          <div class="quick-prosign-buttons" id="quickProsignButtons"></div>
+        </div>
+        <div id="quickFeedback" role="status" aria-live="polite"></div>
+        <div class="keyboard" id="quickKeys" role="group" aria-label="Clavier à l’écran" hidden></div>
+        <button class="primary" id="quickStart" type="button">▶ Commencer la révision</button>
+        <button class="subtle" id="soundToggle" type="button" aria-pressed="true">🔊 Sons de réponse activés</button>
+      </div>
+      <section class="missed-letters" aria-labelledby="missedTitle">
+        <h3 id="missedTitle">À revoir le plus souvent</h3>
+        <div class="miss-list" id="missedCounts" aria-live="polite"></div>
+      </section>
+      <label class="option-row quick-mode" for="keyboardMode">
+        <span class="option-copy"><strong>Clavier à l’écran</strong><span>Uniquement les caractères sélectionnés.</span></span>
+        <input id="keyboardMode" type="checkbox">
+      </label>
+      <label class="option-row quick-mode" for="morseAudioMode">
+        <span class="option-copy"><strong>Morse sonore + lumineux</strong><span>Même hauteur de son ; un trait dure aussi longtemps que le flash.</span></span>
+        <input id="morseAudioMode" type="checkbox">
+      </label>
+    </section>
+
+    <section class="card stats" id="statsPanel" role="tabpanel" aria-labelledby="statsTab" hidden>
+      <h2>Vue d’ensemble</h2>
+      <div class="tiles" id="statsGlobal"></div>
+      <h2>Séries de réussites</h2>
+      <div class="tiles" id="statsStreaks"></div>
+      <h2>Records par caractère</h2>
+      <div class="tiles" id="statsRecords"></div>
+      <h2>Par catégorie</h2>
+      <div class="tiles" id="statsKinds"></div>
+      <div class="block">
+        <h2>Révisions des 14 derniers jours</h2>
+        <div class="bars" id="statsDays"></div>
+      </div>
+      <div class="block">
+        <h2>20 dernières séries</h2>
+        <div class="bars" id="statsSeries"></div>
+      </div>
+      <div class="block">
+        <h2>Carte de maîtrise</h2>
+        <div class="heat" id="statsHeat"></div>
+      </div>
+      <div class="block">
+        <h2>Confusions les plus fréquentes</h2>
+        <div class="miss-list" id="statsConfusions"></div>
+      </div>
+      <div class="block">
+        <h2>Détail par caractère</h2>
+        <select id="statsFilter" aria-label="Catégorie"><option value="all">Tous</option><option value="letter">Lettres</option><option value="digit">Chiffres</option><option value="punct">Ponctuation</option><option value="prosign">Prosignes</option></select>
+        <div class="table-wrap"><table id="statsTable"></table></div>
+      </div>
+      <h2>Révision rapide</h2>
+      <div class="tiles" id="statsQuick"></div>
+      <h2>Messages (entraînement)</h2>
+      <div class="tiles" id="statsMessages"></div>
+      <p class="note" id="statsSince"></p>
+      <button type="button" class="subtle" id="resetStats">Effacer les statistiques</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const morse = {
+        A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---',
+        K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-',
+        U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..'
+      };
+      const letters = Object.keys(morse);
+      const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+      const morseDigits = {
+        '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+        '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.'
+      };
+      const morsePunct = { '.': '.-.-.-', '/': '-..-.' };
+      const punct = Object.keys(morsePunct);
+      // Même signal, deux écritures : les deux réponses sont acceptées.
+      const aliases = { '.': 'AAA', AAA: '.', '/': 'XE', XE: '/' };
+      const prosignLabels = ['AR', 'AS', 'BT', 'AAA', 'KN', 'XE', 'MIM', 'OS', 'DU', 'KK', 'IMI', 'WG', 'KR', 'KW', 'EB', 'NU', 'EC', 'UK', 'RR', 'SX', 'AC'];
+      const prosigns = [
+        ...prosignLabels.map(label => ({ label, code: [...label].map(letter => morse[letter]).join(''), meaning: 'Prosigne', overline: true })),
+        { label: 'II', code: `${morse.I} ${morse.I}`, meaning: 'Séparatif', overline: false, compact: true }
+      ];
+      const lamp = document.querySelector('#lamp');
+      const lampLabel = document.querySelector('#lampLabel');
+      const speed = document.querySelector('#speed');
+      const gap = document.querySelector('#gap');
+      const answer = document.querySelector('#answer');
+      const feedback = document.querySelector('#feedback');
+      const numberGrid = document.querySelector('#numberGrid');
+      const quickLamp = document.querySelector('#quickLamp');
+      const quickLampLabel = document.querySelector('#quickLampLabel');
+      const quickAnswer = document.querySelector('#quickAnswer');
+      const quickFeedback = document.querySelector('#quickFeedback');
+      const quickStart = document.querySelector('#quickStart');
+      const soundToggle = document.querySelector('#soundToggle');
+      const morseAudioMode = document.querySelector('#morseAudioMode');
+      const quickProsignOptions = document.querySelector('#quickProsignOptions');
+      const quickProsignButtons = document.querySelector('#quickProsignButtons');
+      const missedCountsDisplay = document.querySelector('#missedCounts');
+      const currentStreakDisplay = document.querySelector('#currentStreak');
+      const bestStreakDisplay = document.querySelector('#bestStreak');
+      const revealButton = document.querySelector('#reveal');
+      const transcription = document.querySelector('#transcription');
+      const longMessageOption = document.querySelector('#longMessage');
+      const themeColor = document.querySelector('#themeColor');
+      const rgbMode = document.querySelector('#rgbMode');
+      const savedLetters = JSON.parse(localStorage.getItem('morseSelectedLetters') || 'null');
+      let selectedLetters = Array.isArray(savedLetters) ? letters.filter(letter => savedLetters.includes(letter)) : [...letters];
+      const savedDigits = JSON.parse(localStorage.getItem('morseSelectedDigits') || 'null');
+      let selectedDigits = Array.isArray(savedDigits) ? digits.filter(digit => savedDigits.includes(digit)) : [...digits];
+      const savedPunct = JSON.parse(localStorage.getItem('morseSelectedPunct') || 'null');
+      let selectedPunct = Array.isArray(savedPunct) ? punct.filter(p => savedPunct.includes(p)) : [];
+      let savedProsigns = [];
+      try { savedProsigns = JSON.parse(localStorage.getItem('morseSelectedProsigns') || '[]'); } catch { savedProsigns = []; }
+      if (!Array.isArray(savedProsigns)) savedProsigns = [];
+      let selectedProsigns = prosigns.map(prosign => prosign.label).filter(label => savedProsigns.includes(label));
+      let missedCounts = {};
+      try { missedCounts = JSON.parse(localStorage.getItem('morseQuickMisses') || '{}') || {}; } catch { missedCounts = {}; }
+      longMessageOption.checked = localStorage.getItem('morseLongMessage') === 'true';
+      const savedThemeColor = localStorage.getItem('morseThemeColor');
+      if (savedThemeColor && /^#[\da-f]{6}$/i.test(savedThemeColor)) themeColor.value = savedThemeColor;
+      document.documentElement.style.setProperty('--accent', themeColor.value);
+      rgbMode.checked = localStorage.getItem('morseRgbMode') === 'true';
+      morseAudioMode.checked = localStorage.getItem('morseAudioMode') === 'true';
+      let message = [];
+      let playing = false;
+      let successes = 0;
+      let runId = 0;
+      let quickActive = false;
+      let quickRunId = 0;
+      let quickTarget = null;
+      let currentStreak = 0;
+      let bestStreak = Math.max(0, Number(localStorage.getItem('morseQuickBest')) || 0);
+      bestStreakDisplay.textContent = bestStreak;
+      let pendingSignal = false;
+      let signalReadyAt = 0;
+      let rgbTimer = null;
+      let rgbHue = 0;
+      let soundEnabled = localStorage.getItem('morseQuickSound') !== 'false';
+      let audioContext = null;
+
+      // ---------- Statistiques ----------
+      const STATS_KEY = 'morseStatsV1';
+      const emptyStats = () => ({
+        since: Date.now(), chars: {}, confusions: {}, days: {},
+        open: 0, series: [],
+        quick: { ok: 0, ko: 0, skipped: 0, time: 0, timed: 0, fastest: null },
+        msg: { received: 0, replays: 0, checked: 0, solved: 0, firstTry: 0, wrong: 0, revealed: 0 }
+      });
+      function loadStats() {
+        const base = emptyStats();
+        try {
+          const saved = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+          if (saved) return { ...base, ...saved, quick: { ...base.quick, ...saved.quick }, msg: { ...base.msg, ...saved.msg } };
+        } catch {}
+        return base;
+      }
+      let stats = loadStats();
+      // Une série interrompue par la fermeture de la page est terminée.
+      closeSeries();
+      function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {} }
+      function closeSeries() {
+        if (stats.open > 0) stats.series.push(stats.open);
+        stats.open = 0;
+        saveStats();
+      }
+      function dayKey(date = new Date()) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      }
+      function recordChar(id, ok, guess, ms) {
+        const c = stats.chars[id] ||= { n: 0, ok: 0, ko: 0, time: 0, timed: 0, streak: 0, best: 0 };
+        c.n++;
+        c.recent = ((c.recent || '') + (ok ? '1' : '0')).slice(-8);
+        if (ok) { c.ok++; c.streak++; c.best = Math.max(c.best, c.streak); }
+        else {
+          c.ko++; c.streak = 0;
+          if (guess) { const key = `${id.split(':')[1]}>${guess}`; stats.confusions[key] = (stats.confusions[key] || 0) + 1; }
+        }
+        if (ms != null) { c.time += ms; c.timed++; }
+        const day = stats.days[dayKey()] ||= { n: 0, ok: 0 };
+        day.n++; if (ok) day.ok++;
+      }
+      function recordQuick(target, guess, ms) {
+        const ok = guess === target.label;
+        const time = ms > 0 && ms < 60000 ? ms : null; // au-delà d'une minute : absence
+        recordChar(target.id, ok, guess, time);
+        const q = stats.quick;
+        if (time != null) {
+          q.time += time; q.timed++;
+          if (ok) q.fastest = q.fastest == null ? time : Math.min(q.fastest, time);
+        }
+        if (ok) { q.ok++; stats.open++; saveStats(); }
+        else { q.ko++; closeSeries(); }
+      }
+      // Aligne la réponse sur le message, pour qu'une lettre oubliée ne décale pas tout le reste.
+      function alignAnswer(expected, guess) {
+        const d = Array.from({ length: expected.length + 1 }, (_, i) => Array.from({ length: guess.length + 1 }, (_, j) => i ? (j ? 0 : i) : j));
+        for (let i = 1; i <= expected.length; i++) for (let j = 1; j <= guess.length; j++)
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (expected[i - 1] === guess[j - 1] ? 0 : 1));
+        const result = [];
+        let i = expected.length, j = guess.length;
+        while (i > 0) {
+          if (j > 0 && d[i][j] === d[i - 1][j - 1] + (expected[i - 1] === guess[j - 1] ? 0 : 1)) { result.push([expected[i - 1], guess[j - 1]]); i--; j--; }
+          else if (d[i][j] === d[i - 1][j] + 1) { result.push([expected[i - 1], '']); i--; }
+          else j--;
+        }
+        return result;
+      }
+      function recordMessageCheck(current, guess) {
+        if (!current.played || current.solved) return;
+        const expected = current.join('');
+        const ok = guess === expected;
+        stats.msg.checked++;
+        if (ok) {
+          if (!current.revealed) { stats.msg.solved++; if (!current.scored) stats.msg.firstTry++; }
+        } else stats.msg.wrong++;
+        if (!current.scored) {
+          alignAnswer(expected, guess).forEach(([char, typed]) => {
+            recordChar(charId(char), char === typed, typed, null);
+          });
+          current.scored = true;
+        }
+        saveStats();
+      }
+
+      const percent = (ok, total) => total ? `${Math.round(ok / total * 100)} %` : '–';
+      const seconds = (time, count) => count ? `${(time / count / 1000).toFixed(1).replace('.', ',')} s` : '–';
+      const sum = (list, key) => list.reduce((total, item) => total + item[key], 0);
+      let sortKey = 'ko', sortDown = true;
+      function allChars() {
+        return [
+          ...letters.map(label => ({ id: `letter:${label}`, label, kind: 'letter' })),
+          ...digits.map(label => ({ id: `digit:${label}`, label, kind: 'digit' })),
+          ...punct.map(label => ({ id: `punct:${label}`, label, kind: 'punct' })),
+          ...prosigns.map(p => ({ id: `prosign:${p.label}`, label: p.label, kind: 'prosign', overline: p.overline }))
+        ].map(item => {
+          const c = stats.chars[item.id] || { n: 0, ok: 0, ko: 0, time: 0, timed: 0, streak: 0, best: 0 };
+          return { ...item, ...c, rate: c.n ? c.ok / c.n : null, avg: c.timed ? c.time / c.timed : null };
+        });
+      }
+      const nameHtml = item => `<span class="${item.overline ? 'overline' : ''}">${item.label}</span>`;
+      const tiles = list => list.map(([label, value]) => `<div class="tile"><span>${label}</span><strong>${value}</strong></div>`).join('');
+      const bars = list => {
+        const max = Math.max(1, ...list.map(item => item.value));
+        return list.map(item => `<div class="bar" title="${item.title}"><span>${item.value || ''}</span><i style="height:${item.value / max * 75}%"></i><span>${item.label}</span></div>`).join('');
+      };
+      function dayStreaks() {
+        const keys = Object.keys(stats.days).sort();
+        let best = 0, run = 0, previous = null;
+        keys.forEach(key => {
+          const before = new Date(`${key}T12:00:00`); before.setDate(before.getDate() - 1);
+          run = previous === dayKey(before) ? run + 1 : 1;
+          best = Math.max(best, run); previous = key;
+        });
+        const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+        return { current: previous === dayKey() || previous === dayKey(yesterday) ? run : 0, best, total: keys.length };
+      }
+      function renderStats() {
+        const chars = allChars();
+        const total = sum(chars, 'n'), ok = sum(chars, 'ok'), ko = sum(chars, 'ko');
+        const seen = chars.filter(c => c.n);
+        const rated = seen.filter(c => c.n >= 3);
+        const q = stats.quick, m = stats.msg;
+        const series = stats.open ? [...stats.series, stats.open] : stats.series;
+        const average = series.length ? (series.reduce((a, b) => a + b, 0) / series.length).toFixed(1).replace('.', ',') : '–';
+        const sorted = [...series].sort((a, b) => a - b);
+        const middle = sorted.length >> 1;
+        const median = !sorted.length ? '–' : sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+        const days = dayStreaks();
+        const today = stats.days[dayKey()] || { n: 0, ok: 0 };
+        const pick = (list, compare) => list.length ? nameHtml([...list].sort(compare)[0]) : '–';
+        document.querySelector('#statsGlobal').innerHTML = tiles([
+          ['Caractères révisés', total], ['Réussis', ok], ['Ratés', ko], ['Taux de réussite', percent(ok, total)],
+          ['Aujourd’hui', today.n], ['Réussite aujourd’hui', percent(today.ok, today.n)],
+          ['Jours d’entraînement', days.total], ['Jours d’affilée', days.current], ['Record de jours d’affilée', days.best],
+          ['Caractères déjà vus', `${seen.length} / ${chars.length}`],
+          ['Maîtrisés (≥ 10 essais, ≥ 90 %)', chars.filter(c => c.n >= 10 && c.rate >= .9).length]
+        ]);
+        document.querySelector('#statsStreaks').innerHTML = tiles([
+          ['Série actuelle', currentStreak], ['Meilleure série', bestStreak], ['Série moyenne', average],
+          ['Série médiane', median], ['Nombre de séries', series.length], ['Séries de 10 ou plus', series.filter(n => n >= 10).length]
+        ]);
+        document.querySelector('#statsQuick').innerHTML = tiles([
+          ['Réponses', q.ok + q.ko], ['Réussies', q.ok], ['Ratées', q.ko], ['Taux de réussite', percent(q.ok, q.ok + q.ko)],
+          ['Temps de réponse moyen', seconds(q.time, q.timed)], ['Bonne réponse la plus rapide', q.fastest == null ? '–' : seconds(q.fastest, 1)],
+          ['Pauses pendant un signal', q.skipped]
+        ]);
+        document.querySelector('#statsMessages').innerHTML = tiles([
+          ['Messages reçus', m.received], ['Réécoutes', m.replays], ['Vérifications', m.checked], ['Messages réussis', m.solved],
+          ['Réussis du premier coup', m.firstTry], ['Réponses fausses', m.wrong], ['Transcriptions affichées', m.revealed]
+        ]);
+        document.querySelector('#statsRecords').innerHTML = tiles([
+          ['Le plus révisé', pick(seen, (a, b) => b.n - a.n)], ['Le plus raté', pick(seen.filter(c => c.ko), (a, b) => b.ko - a.ko)],
+          ['Le mieux réussi', pick(rated, (a, b) => b.rate - a.rate || b.n - a.n)], ['Le plus fragile', pick(rated, (a, b) => a.rate - b.rate || b.ko - a.ko)],
+          ['Le plus rapide', pick(seen.filter(c => c.avg != null), (a, b) => a.avg - b.avg)], ['Le plus lent', pick(seen.filter(c => c.avg != null), (a, b) => b.avg - a.avg)]
+        ]);
+        document.querySelector('#statsKinds').innerHTML = tiles([['Lettres', 'letter'], ['Chiffres', 'digit'], ['Ponctuation', 'punct'], ['Prosignes', 'prosign']].map(([name, kind]) => {
+          const group = chars.filter(c => c.kind === kind);
+          return [`${name} : ${sum(group, 'n')} révisions`, percent(sum(group, 'ok'), sum(group, 'n'))];
+        }));
+        document.querySelector('#statsDays').innerHTML = bars(Array.from({ length: 14 }, (_, i) => {
+          const date = new Date(); date.setDate(date.getDate() - (13 - i));
+          const day = stats.days[dayKey(date)] || { n: 0, ok: 0 };
+          return { value: day.n, label: date.getDate(), title: `${date.toLocaleDateString('fr-FR')} : ${day.n} révisions, ${percent(day.ok, day.n)}` };
+        }));
+        const recent = series.slice(-20);
+        document.querySelector('#statsSeries').innerHTML = recent.length ? bars(recent.map(n => ({ value: n, label: '', title: `${n} réussites d’affilée` }))) : '<span class="note">Aucune série pour le moment.</span>';
+        document.querySelector('#statsHeat').innerHTML = chars.map(c => {
+          const color = c.rate == null ? 'transparent' : `hsl(${Math.round(c.rate * 125)} 65% 45% / .35)`;
+          return `<div class="cell" style="background:${color}" title="${c.label} : ${c.n} révisions, ${c.ko} ratés">${`<b>${nameHtml(c)}</b>`}<small>${percent(c.ok, c.n)}</small></div>`;
+        }).join('');
+        const confusions = Object.entries(stats.confusions).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        document.querySelector('#statsConfusions').innerHTML = confusions.length ? confusions.map(([key, count]) => {
+          const [expected, typed] = key.split('>');
+          return `<span class="miss-item">${expected} pris pour ${typed.replace(/[^A-Z0-9./]/g, '')}<strong>× ${count}</strong></span>`;
+        }).join('') : '<span class="note">Aucune confusion enregistrée.</span>';
+        renderStatsTable();
+        document.querySelector('#statsSince').textContent = `Statistiques enregistrées sur cet appareil depuis le ${new Date(stats.since).toLocaleDateString('fr-FR')}.`;
+      }
+      function renderStatsTable() {
+        const filter = document.querySelector('#statsFilter').value;
+        const rows = allChars().filter(c => filter === 'all' || c.kind === filter).sort((a, b) => {
+          if (sortKey === 'label') return (sortDown ? -1 : 1) * a.label.localeCompare(b.label);
+          const x = a[sortKey], y = b[sortKey];
+          if (x == null || y == null) return (x == null) - (y == null);
+          return sortDown ? y - x : x - y;
+        });
+        const columns = [['label', 'Signe'], ['n', 'Révisions'], ['ok', 'Réussis'], ['ko', 'Ratés'], ['rate', 'Réussite'], ['streak', 'Série'], ['best', 'Record'], ['avg', 'Temps']];
+        document.querySelector('#statsTable').innerHTML = `<thead><tr>${columns.map(([key, name]) => `<th ${key === sortKey ? `aria-sort="${sortDown ? 'descending' : 'ascending'}"` : ''}><button type="button" data-sort="${key}">${name}${key === sortKey ? (sortDown ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
+          <tbody>${rows.map(c => `<tr><td><b>${nameHtml(c)}</b></td><td>${c.n}</td><td>${c.ok}</td><td>${c.ko}</td><td>${percent(c.ok, c.n)}</td><td>${c.streak}</td><td>${c.best}</td><td>${c.avg == null ? '–' : seconds(c.avg, 1)}</td></tr>`).join('')}</tbody>`;
+      }
+
+      const levels = {
+        1: { letters: 'CFGIKOR', digits: '57', punct: '' },
+        2: { letters: 'AFGIKNPVWYZCOR', digits: '35679', punct: '' },
+        3: { letters: 'ACDFGHIKLMOPRSTWXZNVY', digits: '12457', punct: '' },
+        4: { letters: letters.join(''), digits: digits.join(''), punct: './' }
+      };
+      function saveSelection() {
+        localStorage.setItem('morseSelectedLetters', JSON.stringify(selectedLetters));
+        localStorage.setItem('morseSelectedDigits', JSON.stringify(selectedDigits));
+        localStorage.setItem('morseSelectedPunct', JSON.stringify(selectedPunct));
+        localStorage.setItem('morseSelectedProsigns', JSON.stringify(selectedProsigns));
+      }
+      function charId(char) {
+        return `${morse[char] ? 'letter' : morseDigits[char] ? 'digit' : 'punct'}:${char}`;
+      }
+      // Plus un caractère est raté (sur ses 8 derniers essais), plus il revient souvent.
+      function weightOf(id) {
+        if (localStorage.getItem('morseSmartMode') === 'false') return 1;
+        const c = stats.chars[id];
+        if (!c || !c.n) return 2.5;
+        const recent = c.recent || '';
+        const errorRate = recent ? [...recent].filter(x => x === '0').length / recent.length : c.ko / c.n;
+        return 1 + 5 * errorRate + (c.n < 5 ? 1 : 0);
+      }
+      function weightedPick(list, idFor) {
+        const weights = list.map(item => weightOf(idFor(item)));
+        let draw = Math.random() * weights.reduce((a, b) => a + b, 0);
+        return list.find((item, i) => (draw -= weights[i]) < 0) ?? list[list.length - 1];
+      }
+
+      function makeMessage() {
+        const characterPool = [...selectedLetters, ...selectedDigits, ...selectedPunct];
+        if (characterPool.length === 0) return [];
+        const lineCount = longMessageOption.checked ? 20 : 1;
+        return Array.from({ length: lineCount }, () => {
+          const line = [];
+          if (selectedLetters.length && selectedDigits.length) {
+            line.push(weightedPick(selectedLetters, charId));
+            line.push(weightedPick(selectedDigits, charId));
+          }
+          while (line.length < 5) line.push(weightedPick(characterPool, charId));
+          for (let index = line.length - 1; index > 0; index--) {
+            const swapIndex = Math.floor(Math.random() * (index + 1));
+            [line[index], line[swapIndex]] = [line[swapIndex], line[index]];
+          }
+          return line.join('');
+        });
+      }
+      function renderLetterPicker() {
+        const grid = document.querySelector('#letterGrid');
+        grid.innerHTML = letters.map(letter => `
+          <label class="letter-choice" title="${letter} en morse : ${morse[letter].replaceAll('.', '•').replaceAll('-', '−')}">
+            <input type="checkbox" value="${letter}" ${selectedLetters.includes(letter) ? 'checked' : ''} aria-label="Étudier la lettre ${letter}">
+            <span>${letter}</span>
+          </label>`).join('');
+        numberGrid.innerHTML = digits.map(digit => `
+          <label class="letter-choice" title="${digit} en morse : ${morseDigits[digit].replaceAll('.', '•').replaceAll('-', '−')}">
+            <input type="checkbox" value="${digit}" ${selectedDigits.includes(digit) ? 'checked' : ''} aria-label="Étudier le chiffre ${digit}">
+            <span>${digit}</span>
+          </label>`).join('');
+        const punctGrid = document.querySelector('#punctGrid');
+        punctGrid.innerHTML = punct.map(p => `
+          <label class="letter-choice" title="${p} en morse : ${morsePunct[p].replaceAll('.', '•').replaceAll('-', '−')}">
+            <input type="checkbox" value="${p}" ${selectedPunct.includes(p) ? 'checked' : ''} aria-label="Étudier ${p === '.' ? 'le point' : 'la barre oblique'}">
+            <span>${p}</span>
+          </label>`).join('');
+        punctGrid.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
+          selectedPunct = [...punctGrid.querySelectorAll('input:checked')].map(box => box.value);
+          saveSelection();
+          resetForSelection();
+        }));
+        document.querySelectorAll('#levels button').forEach(button => {
+          const level = levels[button.dataset.level];
+          const same = (selected, wanted) => selected.length === wanted.length && selected.every(x => wanted.includes(x));
+          const active = same(selectedLetters, level.letters) && same(selectedDigits, level.digits) && same(selectedPunct, level.punct) && !selectedProsigns.length;
+          button.setAttribute('aria-pressed', String(active));
+        });
+        const prosignGrid = document.querySelector('#prosignGrid');
+        prosignGrid.innerHTML = prosigns.map(prosign => `
+          <label class="letter-choice prosign-choice" title="${prosign.meaning} — ${prosign.code.replaceAll('.', '•').replaceAll('-', '−')}">
+            <input type="checkbox" value="${prosign.label}" ${selectedProsigns.includes(prosign.label) ? 'checked' : ''} aria-label="Étudier le prosigne ${prosign.label}">
+            <span class="${prosign.overline === false ? '' : 'overline'}">${prosign.label}</span>
+          </label>`).join('');
+        document.querySelector('#selectionCount').textContent = `Sélection : ${selectedLetters.length} lettres, ${selectedDigits.length} chiffres, ${selectedPunct.length} signes de ponctuation, ${selectedProsigns.length} prosignes`;
+        document.querySelector('#selectNone').disabled = selectedLetters.length + selectedDigits.length + selectedPunct.length + selectedProsigns.length === 0;
+        grid.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
+          const next = [...grid.querySelectorAll('input:checked')].map(checkbox => checkbox.value);
+          selectedLetters = letters.filter(letter => next.includes(letter));
+          localStorage.setItem('morseSelectedLetters', JSON.stringify(selectedLetters));
+          resetForSelection();
+        }));
+        numberGrid.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
+          selectedDigits = [...numberGrid.querySelectorAll('input:checked')].map(checkbox => checkbox.value);
+          localStorage.setItem('morseSelectedDigits', JSON.stringify(selectedDigits));
+          resetForSelection();
+        }));
+        prosignGrid.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
+          selectedProsigns = [...prosignGrid.querySelectorAll('input:checked')].map(checkbox => checkbox.value);
+          localStorage.setItem('morseSelectedProsigns', JSON.stringify(selectedProsigns));
+          resetForSelection();
+        }));
+        renderQuickProsignButtons();
+      }
+      function renderQuickProsignButtons() {
+        quickProsignOptions.hidden = selectedProsigns.length === 0;
+        quickProsignButtons.innerHTML = selectedProsigns.map(label => {
+          const prosign = prosigns.find(item => item.label === label);
+          const overline = prosign.overline === false ? '' : 'overline';
+          return `<button type="button" class="subtle" data-prosign="${label}" title="${prosign.meaning}" ${quickAnswer.disabled ? 'disabled' : ''}><span class="${overline}">${label}</span></button>`;
+        }).join('');
+        quickProsignButtons.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+          submitQuickChoice(button.dataset.prosign);
+        }));
+        renderKeyboards();
+      }
+      const touchScreen = window.matchMedia('(pointer: coarse)').matches;
+      function keyboardOn() {
+        const saved = localStorage.getItem('morseKeyboard');
+        return saved === null ? touchScreen : saved === 'true';
+      }
+      function renderKeyboards() {
+        const on = keyboardOn();
+        const chars = [...selectedLetters, ...selectedDigits, ...selectedPunct];
+        const key = (label, overline) => `<button type="button" data-key="${label}"><span class="${overline ? 'overline' : ''}">${label}</span></button>`;
+        const practiceKeys = document.querySelector('#practiceKeys');
+        const quickKeys = document.querySelector('#quickKeys');
+        practiceKeys.innerHTML = chars.map(c => key(c)).join('') + (chars.length ? '<button type="button" class="wide" data-key="erase">⌫ Effacer</button>' : '');
+        quickKeys.innerHTML = chars.map(c => key(c)).join('') + selectedProsigns.map(label => key(label, label !== 'II')).join('');
+        quickKeys.querySelectorAll('button').forEach(button => { button.disabled = quickAnswer.disabled; });
+        practiceKeys.hidden = !on;
+        quickKeys.hidden = !on || !quickActive;
+        // « none » empêche le clavier du téléphone de s'ouvrir.
+        answer.inputMode = quickAnswer.inputMode = on ? 'none' : 'text';
+        document.body.classList.toggle('touch-keys', on && touchScreen);
+        if (on) quickProsignOptions.hidden = true;
+        else quickProsignOptions.hidden = selectedProsigns.length === 0;
+      }
+      function setQuickResponseEnabled(enabled) {
+        document.querySelector('#quickKeys').hidden = !keyboardOn() || !quickActive;
+        document.querySelectorAll('#quickKeys button').forEach(button => { button.disabled = !enabled; });
+        quickAnswer.disabled = !enabled;
+        quickProsignButtons.querySelectorAll('button').forEach(button => { button.disabled = !enabled; });
+      }
+      function resetForSelection() {
+        stopPlayback();
+        message = makeMessage();
+        answer.value = '';
+        feedback.textContent = '';
+        feedback.className = '';
+        revealButton.style.display = 'none';
+        transcription.hidden = true;
+        transcription.textContent = '';
+        lampLabel.textContent = 'Sélection enregistrée — nouveau message prêt';
+        renderLetterPicker();
+      }
+      function updateControls() {
+        const unit = Number(speed.value);
+        document.querySelector('#speedOut').value = `${Math.round(unit * 0.94)} / ${Math.round(unit * 3.1)} ms (· / −)`;
+        document.querySelector('#gapOut').value = `${gap.value} unités`;
+      }
+      function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+      function pulseDuration(mark, unit) { return unit * (mark === '-' ? 3.1 : 0.94); }
+      function prepareAudioContext() {
+        if (!soundEnabled && !morseAudioMode.checked) return null;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioContext) audioContext = new AudioContextClass();
+        if (audioContext.state === 'suspended') {
+          const resumeRequest = audioContext.resume();
+          if (resumeRequest && typeof resumeRequest.catch === 'function') resumeRequest.catch(() => {});
+        }
+        return audioContext;
+      }
+      function playTone(context, frequency, start, duration, volume) {
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(volume, start + 0.014);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(envelope);
+        envelope.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.01);
+      }
+      function playSuccessSound(streak) {
+        if (!soundEnabled) return;
+        const context = prepareAudioContext();
+        if (!context) return;
+        const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+        const semitones = scale[Math.min(streak - 1, scale.length - 1)];
+        const baseFrequency = 523.25 * 2 ** (semitones / 12);
+        const now = context.currentTime + 0.01;
+        playTone(context, baseFrequency, now, 0.13, 0.035);
+        playTone(context, baseFrequency * 1.25, now + 0.045, 0.15, 0.022);
+        if (streak % 5 === 0) playTone(context, baseFrequency * 1.5, now + 0.09, 0.18, 0.016);
+      }
+      function playFailureSound() {
+        if (!soundEnabled) return;
+        const context = prepareAudioContext();
+        if (!context) return;
+        const now = context.currentTime + 0.01;
+        playTone(context, 330, now, 0.14, 0.035);
+        playTone(context, 247, now + 0.085, 0.18, 0.03);
+      }
+      function playMorseElement(durationMs) {
+        if (!morseAudioMode.checked) return;
+        const context = prepareAudioContext();
+        if (!context) return;
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        const start = context.currentTime + 0.005;
+        const duration = durationMs / 1000;
+        const end = start + duration;
+        const attack = Math.min(0.008, duration / 4);
+        const release = Math.min(0.012, duration / 4);
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(620, start);
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.linearRampToValueAtTime(0.075, start + attack);
+        envelope.gain.setValueAtTime(0.075, end - release);
+        envelope.gain.linearRampToValueAtTime(0.0001, end);
+        oscillator.connect(envelope);
+        envelope.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(end + 0.01);
+      }
+      function updateSoundToggle() {
+        soundToggle.textContent = soundEnabled ? '🔊 Sons de réponse activés' : '🔇 Sons de réponse coupés';
+        soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+      }
+      function quickPool() {
+        return [
+          ...selectedLetters.map(label => ({ id: `letter:${label}`, label, code: morse[label], overline: false })),
+          ...selectedDigits.map(label => ({ id: `digit:${label}`, label, code: morseDigits[label], overline: false })),
+          ...selectedPunct.map(label => ({ id: `punct:${label}`, label, code: morsePunct[label], overline: false })),
+          ...selectedProsigns.map(label => {
+            const prosign = prosigns.find(item => item.label === label);
+            return { id: `prosign:${label}`, label, code: prosign.code, overline: prosign.overline !== false, compact: prosign.compact === true };
+          })
+        ];
+      }
+      function displayTarget(target) {
+        return target.overline ? [...target.label].map(char => `${char}\u0305`).join('') : target.label;
+      }
+      function startRgbCycle() {
+        if (rgbTimer) clearInterval(rgbTimer);
+        rgbTimer = null;
+        rgbHue = 0;
+        const updateHue = () => {
+          document.documentElement.style.setProperty('--accent', `hsl(${rgbHue}, 72%, 56%)`);
+          rgbHue = (rgbHue + 1) % 360;
+        };
+        updateHue();
+        rgbTimer = setInterval(updateHue, 70);
+      }
+      function renderMissedCounts() {
+        const misses = Object.entries(missedCounts)
+          .filter(([, count]) => Number(count) > 0)
+          .sort((a, b) => Number(b[1]) - Number(a[1]))
+          .slice(0, 6);
+        if (misses.length === 0) {
+          missedCountsDisplay.textContent = 'Aucune erreur pour le moment.';
+          return;
+        }
+        missedCountsDisplay.innerHTML = misses.map(([id, count]) => {
+          const [kind, label] = id.split(':');
+          const target = kind === 'prosign'
+            ? { label, overline: prosigns.find(item => item.label === label)?.overline !== false }
+            : { label, overline: false };
+          return `<span class="miss-item"><span class="${target.overline ? 'overline' : ''}">${target.label}</span><strong>× ${count}</strong></span>`;
+        }).join('');
+      }
+      function setLamp(on) {
+        lamp.classList.toggle('on', on);
+        lamp.setAttribute('aria-label', on ? 'Lampe allumée' : 'Lampe éteinte');
+      }
+      async function playMessage() {
+        if (playing) return;
+        if (selectedLetters.length + selectedDigits.length + selectedPunct.length === 0) {
+          lampLabel.textContent = 'Choisis au moins une lettre ou un chiffre pour commencer.';
+          return;
+        }
+        playing = true;
+        answer.focus({ preventScroll: true });
+        const thisRun = ++runId;
+        const unit = Number(speed.value);
+        const letterGap = Number(gap.value) * unit;
+        lampLabel.textContent = 'Prépare-toi…';
+        document.querySelector('#play').disabled = true;
+        await wait(2000);
+        if (thisRun !== runId) return;
+        if (message.played) stats.msg.replays++;
+        else { stats.msg.received++; message.played = true; }
+        saveStats();
+        lampLabel.textContent = 'Message en cours…';
+        const tokens = [];
+        message.forEach((line, lineIndex) => {
+          for (const character of line) tokens.push({ code: morse[character] || morseDigits[character] || morsePunct[character], compact: false });
+          if (lineIndex < message.length - 1) tokens.push({ code: `${morse.I} ${morse.I}`, compact: true });
+        });
+        for (let li = 0; li < tokens.length; li++) {
+          const { code, compact } = tokens[li];
+          for (let si = 0; si < code.length; si++) {
+            if (thisRun !== runId) return;
+            const mark = code[si];
+            if (mark === ' ') { await wait(unit); continue; }
+            setLamp(true);
+            await wait(compact ? unit * 0.42 : pulseDuration(mark, unit));
+            setLamp(false);
+            if (si < code.length - 1) await wait(compact ? unit * 0.22 : unit);
+          }
+          if (li < tokens.length - 1) await wait(letterGap);
+        }
+        if (thisRun !== runId) return;
+        playing = false;
+        lampLabel.textContent = '';
+        document.querySelector('#play').disabled = false;
+        answer.focus({ preventScroll: true });
+      }
+      function stopPlayback() {
+        runId++;
+        playing = false;
+        setLamp(false);
+        lampLabel.textContent = 'Prêt quand tu l’es';
+        document.querySelector('#play').disabled = false;
+      }
+      function checkAnswer() {
+        if (!message.length) { feedback.textContent = 'Choisis au moins une lettre ou un chiffre pour créer un message.'; feedback.className = 'bad'; return; }
+        const guess = answer.value.toUpperCase().replace(/[^A-Z0-9./]/g, '');
+        if (!guess) { feedback.textContent = 'Écris d’abord les lettres que tu as reconnues.'; feedback.className = 'bad'; return; }
+        recordMessageCheck(message, guess);
+        if (guess === message.join('')) {
+          if (!message.solved) successes++;
+          message.solved = true;
+          feedback.textContent = `Bravo ! C’était bien le bon message (${message.length} ligne${message.length > 1 ? 's' : ''}).`;
+          feedback.className = 'good';
+          document.querySelector('#score').textContent = `Messages réussis : ${successes}`;
+          answer.value = '';
+          revealButton.style.display = 'none';
+          transcription.hidden = true;
+        } else {
+          feedback.textContent = `Pas tout à fait. Réécoute le signal et réessaie.`;
+          feedback.className = 'bad';
+          revealButton.style.display = 'inline-block';
+        }
+      }
+      async function showQuickSignal(initialDelay, thisRun) {
+        const pool = quickPool();
+        if (!quickActive || pool.length === 0) return;
+        const waiting = pendingSignal && pool.find(item => item.id === quickTarget?.id);
+        if (waiting) quickTarget = waiting;
+        else {
+          const others = pool.length > 2 ? pool.filter(item => item.id !== quickTarget?.id) : pool;
+          quickTarget = weightedPick(others, item => item.id);
+        }
+        quickAnswer.value = '';
+        setQuickResponseEnabled(false);
+        quickLamp.classList.remove('on');
+        quickLamp.setAttribute('aria-label', 'Lampe éteinte');
+        quickLampLabel.textContent = initialDelay ? 'Prépare-toi…' : 'Signal suivant…';
+        await wait(initialDelay ? 2000 : 450);
+        if (!quickActive || thisRun !== quickRunId) return;
+
+        quickLampLabel.textContent = 'Signal en cours…';
+        pendingSignal = true;
+        const code = quickTarget.code;
+        const unit = Number(speed.value);
+        for (let index = 0; index < code.length; index++) {
+          if (!quickActive || thisRun !== quickRunId) return;
+          const mark = code[index];
+          if (mark === ' ') {
+            await wait(quickTarget.compact ? unit : Number(gap.value) * unit);
+            continue;
+          }
+          quickLamp.classList.add('on');
+          quickLamp.setAttribute('aria-label', 'Lampe allumée');
+          const pulseMs = quickTarget.compact ? unit * 0.42 : pulseDuration(mark, unit);
+          playMorseElement(pulseMs);
+          await wait(pulseMs);
+          quickLamp.classList.remove('on');
+          quickLamp.setAttribute('aria-label', 'Lampe éteinte');
+          if (index < code.length - 1) await wait(quickTarget.compact ? unit * 0.22 : unit);
+        }
+        if (!quickActive || thisRun !== quickRunId) return;
+        quickLampLabel.textContent = 'À toi : quelle lettre ou prosigne ?';
+        setQuickResponseEnabled(true);
+        signalReadyAt = performance.now();
+        quickAnswer.focus({ preventScroll: true });
+      }
+      function stopQuickReview() {
+        quickActive = false;
+        quickRunId++;
+        quickLamp.classList.remove('on');
+        quickLamp.setAttribute('aria-label', 'Lampe éteinte');
+        setQuickResponseEnabled(false);
+        quickStart.textContent = '↻ Reprendre la révision';
+        quickLampLabel.textContent = '';
+        if (pendingSignal) { stats.quick.skipped++; saveStats(); }
+      }
+      function startQuickReview() {
+        if (quickActive) {
+          stopQuickReview();
+          return;
+        }
+        if (quickPool().length === 0) {
+          quickFeedback.textContent = 'Choisis au moins une lettre, un chiffre ou un prosigne dans l’onglet Entraînement.';
+          quickFeedback.className = 'bad';
+          return;
+        }
+        quickActive = true;
+        prepareAudioContext();
+        quickStart.textContent = '■ Mettre en pause';
+        quickFeedback.textContent = '';
+        quickFeedback.className = '';
+        const thisRun = ++quickRunId;
+        const initialDelay = !quickStarted;
+        quickStarted = true;
+        showQuickSignal(initialDelay, thisRun);
+        if (document.body.classList.contains('touch-keys')) document.querySelector('.quick-scores').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
+      function submitQuickAnswer(force = false) {
+        if (!quickActive || quickAnswer.disabled) return;
+        const typed = quickAnswer.value.toUpperCase().replace(/[^A-Z0-9./]/g, '');
+        const alias = aliases[quickTarget.label];
+        const useAlias = alias && selectedProsigns.includes(alias.length > 1 ? alias : quickTarget.label) && typed && alias.startsWith(typed);
+        const guess = useAlias ? typed : typed.slice(0, quickTarget.label.length);
+        if (!guess) { quickAnswer.value = ''; return; }
+        if (useAlias && guess === alias) { submitQuickChoice(guess); return; }
+        if (useAlias && !force && guess !== quickTarget.label) { quickAnswer.value = guess; return; }
+        quickAnswer.value = guess;
+        if (!force && guess.length < quickTarget.label.length) return;
+        submitQuickChoice(guess);
+      }
+      function submitQuickChoice(guess) {
+        if (!quickActive || quickAnswer.disabled) return;
+        quickAnswer.value = '';
+        setQuickResponseEnabled(false);
+        pendingSignal = false;
+        if (aliases[quickTarget.label] === guess) guess = quickTarget.label;
+        recordQuick(quickTarget, guess, performance.now() - signalReadyAt);
+        if (guess === quickTarget.label) {
+          currentStreak++;
+          currentStreakDisplay.classList.remove('bump');
+          void currentStreakDisplay.offsetWidth;
+          currentStreakDisplay.classList.add('bump');
+          currentStreakDisplay.textContent = currentStreak;
+          quickFeedback.textContent = `Exact ! ${currentStreak} bonne${currentStreak > 1 ? 's' : ''} réponse${currentStreak > 1 ? 's' : ''} à la suite.`;
+          quickFeedback.className = 'good';
+          playSuccessSound(currentStreak);
+          if (currentStreak > bestStreak) {
+            bestStreak = currentStreak;
+            bestStreakDisplay.textContent = bestStreak;
+            localStorage.setItem('morseQuickBest', bestStreak);
+          }
+        } else {
+          currentStreak = 0;
+          currentStreakDisplay.textContent = currentStreak;
+          quickFeedback.textContent = `Raté : c’était ${displayTarget(quickTarget)}. La série repart à zéro.`;
+          quickFeedback.className = 'bad';
+          playFailureSound();
+          missedCounts[quickTarget.id] = (Number(missedCounts[quickTarget.id]) || 0) + 1;
+          localStorage.setItem('morseQuickMisses', JSON.stringify(missedCounts));
+          renderMissedCounts();
+          quickActive = false;
+          quickRunId++;
+          quickLamp.classList.remove('on');
+          quickLamp.setAttribute('aria-label', 'Lampe éteinte');
+          quickLampLabel.textContent = 'Série terminée. Clique pour en recommencer une.';
+          quickStart.textContent = '▶ Relancer une série';
+          document.querySelector('#quickKeys').hidden = true;
+          return;
+        }
+        const thisRun = quickRunId;
+        wait(guess === quickTarget.label ? 400 : 1000).then(() => {
+          if (quickActive && thisRun === quickRunId) showQuickSignal(false, thisRun);
+        });
+      }
+      function selectTab(name) {
+        const names = ['practice', 'quick', 'stats'];
+        names.forEach(item => {
+          document.querySelector(`#${item}Tab`).setAttribute('aria-selected', String(item === name));
+          document.querySelector(`#${item}Panel`).hidden = item !== name;
+        });
+        document.querySelector('.tabs').style.setProperty('--tab', names.indexOf(name));
+        if (name !== 'quick' && quickActive) stopQuickReview();
+        if (name !== 'practice' && playing) stopPlayback();
+        if (name === 'stats') renderStats();
+      }
+      let quickStarted = false;
+      speed.addEventListener('input', () => { localStorage.setItem('morseSpeed', speed.value); updateControls(); });
+      gap.addEventListener('input', () => { localStorage.setItem('morseGap', gap.value); updateControls(); });
+      document.querySelector('#play').addEventListener('click', () => {
+        if (playing) return;
+        message = makeMessage();
+        answer.value = '';
+        feedback.textContent = '';
+        feedback.className = '';
+        revealButton.style.display = 'none';
+        transcription.hidden = true;
+        playMessage();
+      });
+      document.querySelector('#replay').addEventListener('click', () => { if (!playing) playMessage(); });
+      document.querySelector('#selectAll').addEventListener('click', () => {
+        selectedLetters = [...letters];
+        selectedDigits = [...digits];
+        selectedPunct = [...punct];
+        localStorage.setItem('morseSelectedPunct', JSON.stringify(selectedPunct));
+        selectedProsigns = prosigns.map(prosign => prosign.label);
+        localStorage.setItem('morseSelectedLetters', JSON.stringify(selectedLetters));
+        localStorage.setItem('morseSelectedDigits', JSON.stringify(selectedDigits));
+        localStorage.setItem('morseSelectedProsigns', JSON.stringify(selectedProsigns));
+        resetForSelection();
+      });
+      document.querySelector('#selectNone').addEventListener('click', () => {
+        selectedLetters = [];
+        selectedDigits = [];
+        selectedPunct = [];
+        localStorage.setItem('morseSelectedPunct', '[]');
+        selectedProsigns = [];
+        localStorage.setItem('morseSelectedLetters', JSON.stringify(selectedLetters));
+        localStorage.setItem('morseSelectedDigits', JSON.stringify(selectedDigits));
+        localStorage.setItem('morseSelectedProsigns', JSON.stringify(selectedProsigns));
+        resetForSelection();
+      });
+      document.querySelector('#check').addEventListener('click', checkAnswer);
+      document.querySelector('#practiceTab').addEventListener('click', () => selectTab('practice'));
+      document.querySelector('#quickTab').addEventListener('click', () => selectTab('quick'));
+      document.querySelector('#statsTab').addEventListener('click', () => selectTab('stats'));
+      quickStart.addEventListener('click', startQuickReview);
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('morseQuickSound', soundEnabled);
+        updateSoundToggle();
+        if (soundEnabled) prepareAudioContext();
+      });
+      morseAudioMode.addEventListener('change', () => {
+        localStorage.setItem('morseAudioMode', morseAudioMode.checked);
+        if (morseAudioMode.checked) prepareAudioContext();
+      });
+      quickAnswer.addEventListener('input', submitQuickAnswer);
+      quickAnswer.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          submitQuickAnswer(true);
+        }
+      });
+      revealButton.addEventListener('click', () => {
+        transcription.textContent = message.join('\n');
+        transcription.hidden = false;
+        if (message.played && !message.solved && !message.revealed) { message.revealed = true; stats.msg.revealed++; saveStats(); }
+      });
+      longMessageOption.addEventListener('change', () => {
+        stopPlayback();
+        localStorage.setItem('morseLongMessage', longMessageOption.checked);
+        message = makeMessage();
+        answer.value = '';
+        feedback.textContent = '';
+        feedback.className = '';
+        revealButton.style.display = 'none';
+        transcription.hidden = true;
+        lampLabel.textContent = 'Format modifié — nouveau message prêt';
+      });
+      themeColor.addEventListener('input', () => {
+        rgbMode.checked = false;
+        localStorage.setItem('morseRgbMode', 'false');
+        if (rgbTimer) clearInterval(rgbTimer);
+        rgbTimer = null;
+        document.documentElement.style.setProperty('--accent', themeColor.value);
+        localStorage.setItem('morseThemeColor', themeColor.value);
+      });
+      rgbMode.addEventListener('change', () => {
+        localStorage.setItem('morseRgbMode', rgbMode.checked);
+        if (rgbMode.checked) startRgbCycle();
+        else {
+          if (rgbTimer) clearInterval(rgbTimer);
+          rgbTimer = null;
+          document.documentElement.style.setProperty('--accent', themeColor.value);
+        }
+      });
+      answer.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        if (answer.value.trim()) checkAnswer();
+        else if (!playing) document.querySelector('#play').click();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.repeat) return;
+        const target = event.target;
+        if (target instanceof Element && target.closest('button, select')) return;
+        if (!document.querySelector('#statsPanel').hidden) return;
+        if (!document.querySelector('#quickPanel').hidden) {
+          if (target === quickAnswer) return;
+          event.preventDefault();
+          if (!quickActive) startQuickReview();
+          else if (!quickAnswer.disabled) quickAnswer.focus();
+        } else if (!playing) {
+          if (target === answer) return;
+          event.preventDefault();
+          document.querySelector('#play').click();
+        }
+      });
+      document.querySelector('#statsFilter').addEventListener('change', renderStatsTable);
+      document.querySelector('#statsTable').addEventListener('click', event => {
+        const button = event.target.closest('button[data-sort]');
+        if (!button) return;
+        sortDown = button.dataset.sort === sortKey ? !sortDown : true;
+        sortKey = button.dataset.sort;
+        renderStatsTable();
+      });
+      const resetStats = document.querySelector('#resetStats');
+      let resetTimer = null;
+      resetStats.addEventListener('click', () => {
+        if (!resetTimer) {
+          resetStats.textContent = 'Clique encore pour tout effacer';
+          resetTimer = setTimeout(() => { resetTimer = null; resetStats.textContent = 'Effacer les statistiques'; }, 4000);
+          return;
+        }
+        clearTimeout(resetTimer); resetTimer = null;
+        resetStats.textContent = 'Effacer les statistiques';
+        stats = emptyStats(); saveStats();
+        missedCounts = {}; localStorage.removeItem('morseQuickMisses');
+        currentStreak = 0; bestStreak = 0; localStorage.removeItem('morseQuickBest');
+        currentStreakDisplay.textContent = bestStreakDisplay.textContent = 0;
+        renderMissedCounts(); renderStats();
+      });
+      const savedSpeed = localStorage.getItem('morseSpeed');
+      const savedGap = localStorage.getItem('morseGap');
+      if (savedSpeed) speed.value = savedSpeed;
+      if (savedGap) gap.value = savedGap;
+      const smartMode = document.querySelector('#smartMode');
+      smartMode.checked = localStorage.getItem('morseSmartMode') !== 'false';
+      smartMode.addEventListener('change', () => { localStorage.setItem('morseSmartMode', smartMode.checked); resetForSelection(); });
+      document.querySelector('#levels').addEventListener('click', event => {
+        const button = event.target.closest('button[data-level]');
+        if (!button) return;
+        const level = levels[button.dataset.level];
+        selectedLetters = letters.filter(x => level.letters.includes(x));
+        selectedDigits = digits.filter(x => level.digits.includes(x));
+        selectedPunct = punct.filter(x => level.punct.includes(x));
+        selectedProsigns = [];
+        saveSelection();
+        resetForSelection();
+      });
+      const keyboardMode = document.querySelector('#keyboardMode');
+      keyboardMode.checked = keyboardOn();
+      keyboardMode.addEventListener('change', () => { localStorage.setItem('morseKeyboard', keyboardMode.checked); renderKeyboards(); });
+      document.querySelector('#quickKeys').addEventListener('click', event => {
+        const button = event.target.closest('button[data-key]');
+        if (button) submitQuickChoice(button.dataset.key);
+      });
+      document.querySelector('#practiceKeys').addEventListener('click', event => {
+        const button = event.target.closest('button[data-key]');
+        if (button) answer.value = button.dataset.key === 'erase' ? answer.value.slice(0, -1) : answer.value + button.dataset.key;
+      });
+      message = makeMessage();
+      updateControls();
+      renderLetterPicker();
+      renderMissedCounts();
+      updateSoundToggle();
+      if (rgbMode.checked) startRgbCycle();
+    })();
+  </script>
+</body>
+</html>
