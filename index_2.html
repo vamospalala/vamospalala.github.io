@@ -14,8 +14,8 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .card { background: linear-gradient(180deg, #111b2e, var(--panel) 260px); border: 1px solid var(--line); border-radius: 28px; padding: 26px; box-shadow: 0 30px 80px #0007; animation: enter .4s var(--ease); }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
-    .tabs { position: sticky; top: 10px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); width: min(520px, 100%); margin: 0 auto 18px; padding: 5px; border-radius: 999px; background: #0e1625e6; border: 1px solid var(--line); backdrop-filter: blur(12px); }
-    .tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 999px; background: var(--accent); transform: translateX(calc(var(--tab, 0) * 100%)); transition: transform .38s var(--ease); }
+    .tabs { position: sticky; top: 10px; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); width: min(640px, 100%); margin: 0 auto 18px; padding: 5px; border-radius: 999px; background: #0e1625e6; border: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 999px; background: var(--accent); transform: translateX(calc(var(--tab, 0) * 100%)); transition: transform .38s var(--ease); }
     .tab-button { position: relative; background: transparent; color: var(--muted); border-radius: 999px; padding: 10px 6px; font-size: .92rem; }
     .tab-button[aria-selected="true"] { color: #06120b; }
     button { border: 0; border-radius: 12px; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--accent), var(--panel) 82%); padding: 11px 17px; font: inherit; font-weight: 700; transition: transform .2s var(--ease), filter .2s, box-shadow .2s; }
@@ -28,7 +28,7 @@
     button.subtle { background: transparent; border: 1px solid color-mix(in srgb, var(--accent), var(--panel) 60%); }
     .lamp-wrap { display: grid; place-items: center; padding: 26px 10px 14px; }
     .lamp {
-      width: 130px; aspect-ratio: 1; border-radius: 50%;
+      width: 260px; aspect-ratio: 1; border-radius: 50%;
       background: #1c2720;
       border: 5px solid #29382e; box-shadow: 0 5px 16px #0005;
       transition: none;
@@ -120,7 +120,7 @@
     th button { background: none; padding: 2px; color: var(--muted); font-size: .82rem; }
     th[aria-sort] button { color: var(--accent); }
     select { padding: 7px 10px; margin-bottom: 10px; }
-    @media (max-width: 600px) { main { padding: 12px 11px 40px; } .card { padding: 16px; border-radius: 22px; } .controls { grid-template-columns: 1fr; } .answer-row { flex-direction: column; } .lamp { width: 112px; } .letter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } .number-grid { grid-template-columns: repeat(5, 1fr); } .block, .letter-picker { padding: 13px; } }
+    @media (max-width: 600px) { main { padding: 12px 11px 40px; } .card { padding: 16px; border-radius: 22px; } .controls { grid-template-columns: 1fr; } .answer-row { flex-direction: column; } .lamp { width: 224px; } .letter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } .number-grid { grid-template-columns: repeat(5, 1fr); } .block, .letter-picker { padding: 13px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
     .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
     .levels button { padding: 9px 4px; }
@@ -132,7 +132,7 @@
     .keyboard .wide { grid-column: span 3; font-size: .9rem; }
     .quick-answer:has(.keyboard:not([hidden])) { width: min(560px, 100%); }
     .touch-keys #quickAnswer { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
-    @media (max-width: 600px) { .touch-keys #quickPanel .lamp-wrap { padding: 12px 10px 4px; } .touch-keys #quickPanel .lamp { width: 92px; } .touch-keys #quickPanel .lamp-label { margin-top: 10px; } .touch-keys .quick-score { padding: 6px 12px; } .touch-keys .quick-score strong { font-size: 1.35rem; } }
+    @media (max-width: 600px) { .touch-keys #quickPanel .lamp-wrap { padding: 12px 10px 4px; } .touch-keys #quickPanel .lamp { width: 184px; } .touch-keys #quickPanel .lamp-label { margin-top: 10px; } .touch-keys .quick-score { padding: 6px 12px; } .touch-keys .quick-score strong { font-size: 1.35rem; } }
     .quick-scores { scroll-margin-top: 8px; }
     .touch-keys .tabs { position: static; }
     .touch-keys .keyboard { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; margin: 6px 0 10px; }
@@ -153,6 +153,8 @@
     .lock-pad button { width: 76px; height: 76px; padding: 0; border-radius: 50%; font-size: 1.8rem; font-weight: 500; background: var(--panel-light); border: 1px solid var(--line); touch-action: manipulation; }
     .lock-pad button:active:not(:disabled) { background: var(--accent); color: #06120b; }
     .lock-pad .lock-erase { background: transparent; border: 0; font-size: 1.4rem; }
+    .tab-button { line-height: 1.2; }
+    @media (max-width: 600px) { .tab-button { font-size: .76rem; padding: 9px 2px; } }
   </style>
 </head>
 <body>
@@ -173,6 +175,7 @@
     <div class="tabs" role="tablist" aria-label="Mode d’entraînement">
       <button class="tab-button" id="practiceTab" type="button" role="tab" aria-selected="true" aria-controls="practicePanel">Entraînement</button>
       <button class="tab-button" id="quickTab" type="button" role="tab" aria-selected="false" aria-controls="quickPanel">Révision rapide</button>
+      <button class="tab-button" id="tourTab" type="button" role="tab" aria-selected="false" aria-controls="quickPanel">Tour complet</button>
       <button class="tab-button" id="statsTab" type="button" role="tab" aria-selected="false" aria-controls="statsPanel">Statistiques</button>
     </div>
 
@@ -258,8 +261,12 @@
 
     <section class="card quick-card" id="quickPanel" role="tabpanel" aria-labelledby="quickTab" aria-label="Révision rapide" hidden>
       <div class="quick-scores" aria-live="polite">
-        <div class="quick-score"><span>Série actuelle</span><strong id="currentStreak">0</strong></div>
-        <div class="quick-score"><span>Meilleur score</span><strong id="bestStreak">0</strong></div>
+        <div class="quick-score"><span id="scoreLabelA">Série actuelle</span><strong id="currentStreak">0</strong></div>
+        <div class="quick-score"><span id="scoreLabelB">Meilleur score</span><strong id="bestStreak">0</strong></div>
+      </div>
+      <div class="quick-scores" id="tourScores" hidden>
+        <div class="quick-score"><span>Progression</span><strong id="tourProgress">0</strong></div>
+        <div class="quick-score"><span>Ratés</span><strong id="tourMisses">0</strong></div>
       </div>
       <div class="lamp-wrap" aria-live="polite">
         <div class="lamp" id="quickLamp" role="img" aria-label="Lampe éteinte"></div>
@@ -407,6 +414,9 @@
       let bestStreak = Math.max(0, Number(localStorage.getItem('morseQuickBest')) || 0);
       bestStreakDisplay.textContent = bestStreak;
       let pendingSignal = false;
+      let quickMode = 'quick';
+      let tour = null;
+      let heldQuick = null;
       let signalReadyAt = 0;
       let rgbTimer = null;
       let rgbHue = 0;
@@ -638,21 +648,45 @@
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const spoken = {};
       Object.entries({
-        A: 'alpha alfa', B: 'bravo', C: 'charlie charly', D: 'delta', E: 'echo ecco', F: 'foxtrot foxtrott fox',
-        G: 'golf golfe', H: 'hotel', I: 'india', J: 'juliette juliet juliett', K: 'kilo', L: 'lima', M: 'mike maik',
-        N: 'november novembre', O: 'oscar', P: 'papa', Q: 'quebec', R: 'romeo', S: 'sierra', T: 'tango',
-        U: 'uniform uniforme', V: 'victor', W: 'whisky whiskey wiski', X: 'xray', Y: 'yankee yankees yanki', Z: 'zulu zoulou',
-        0: 'zero', 1: 'un une', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept set cet cette',
-        8: 'huit', 9: 'neuf', '.': 'point', '/': 'barre slash'
+        A: 'alpha alfa alphas alfas', B: 'bravo bravos brava', C: 'charlie charly charlies charli', D: 'delta deltas',
+        E: 'echo echos ecco eco eko ecot', F: 'foxtrot foxtrott foxtrots fauxtrot fox', G: 'golf golfe golfs golfes',
+        H: 'hotel hotels hostel autel', I: 'india indias indiana inde indien', J: 'juliette juliet juliett juillet julie',
+        K: 'kilo kilos kg quilo kylo kilogramme kilogrammes', L: 'lima limas', M: 'mike mikes maik maike mic',
+        N: 'november novembre', O: 'oscar oscars oskar score scores scar', P: 'papa papas', Q: 'quebec kebec',
+        R: 'romeo romeos', S: 'sierra sierras siera', T: 'tango tangos', U: 'uniform uniforme uniformes uniforms',
+        V: 'victor victors victoire victoria', W: 'whisky whiskey whiskys whiskies wiski ouiski', X: 'xray xrays',
+        Y: 'yankee yankees yanki yankie yankin', Z: 'zulu zulus zoulou zoulous zouloux',
+        0: 'zero zeros', 1: 'un une', 2: 'deux de', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept set cet cette',
+        8: 'huit', 9: 'neuf', '.': 'point points', '/': 'barre slash'
       }).forEach(([char, words]) => words.split(' ').forEach(word => { spoken[word] = char; }));
+      const natoWords = 'alpha bravo charlie delta echo foxtrot golf hotel india juliette kilo lima mike november oscar papa quebec romeo sierra tango uniform victor whisky xray yankee zulu'.split(' ');
+      function distance(a, b) {
+        let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+          const next = [i];
+          for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          row = next;
+        }
+        return row[b.length];
+      }
+      // Mot inconnu : on prend le mot OTAN le plus proche parmi la sélection, seulement s'il n'y a pas d'égalité.
+      function closestChar(word) {
+        if (word.length < 4) return null;
+        const wanted = new Set([...selectedLetters, ...selectedProsigns.join('')]);
+        const scored = natoWords.filter(nato => wanted.has(spoken[nato]))
+          .map(nato => ({ char: spoken[nato], d: distance(word, nato), max: nato.length >= 6 ? 2 : 1 }))
+          .filter(item => item.d <= item.max).sort((a, b) => a.d - b.d);
+        return scored.length && (scored.length === 1 || scored[0].d < scored[1].d) ? scored[0].char : null;
+      }
       const voiceMode = document.querySelector('#voiceMode');
       const voiceStatus = document.querySelector('#voiceStatus');
       let recognition = null;
       let micWanted = false;
       let prefixTimer = null;
+      let retryTimer = null;
       function heardChars(text) {
         const clean = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bx[\s-]?ray\b/g, 'xray');
-        return (clean.match(/[a-z]+|\d|[./]/g) || []).map(word => spoken[word] || (/^[\d./]$/.test(word) ? word : null)).filter(Boolean);
+        return (clean.match(/[a-z]+|\d|[./]/g) || []).map(word => spoken[word] || (/^[\d./]$/.test(word) ? word : closestChar(word))).filter(Boolean);
       }
       // Retourne la réponse reconnue parmi les caractères sélectionnés, et s'il faut attendre la suite d'un prosigne.
       function matchSpeech(chars) {
@@ -669,6 +703,7 @@
       }
       function dropMic() {
         clearTimeout(prefixTimer);
+        clearTimeout(retryTimer);
         if (!recognition) return;
         const old = recognition;
         recognition = null;
@@ -698,7 +733,12 @@
             if (quickAnswer.disabled) { ignored[i] = alternatives[0].length; continue; }
             const match = alternatives.map(chars => matchSpeech(chars.slice(ignored[i] || 0))).find(Boolean);
             voiceStatus.textContent = `🎙 Entendu : ${result[0].transcript.trim()}`;
-            if (!match) continue;
+            clearTimeout(retryTimer);
+            if (!match) {
+              // Pas compris : on repart d'une écoute neuve plutôt que d'attendre le navigateur.
+              retryTimer = setTimeout(() => { dropMic(); voiceStatus.textContent = '🎙 Pas compris, répète'; startMic(); }, 1500);
+              continue;
+            }
             clearTimeout(prefixTimer);
             const send = () => { dropMic(); submitQuickChoice(match.answer); };
             if (match.wait) prefixTimer = setTimeout(send, 900);
@@ -813,8 +853,15 @@
         const saved = localStorage.getItem('morseKeyboard');
         return saved === null ? touchScreen : saved === 'true';
       }
+      function quickKeyboardOn() {
+        return voiceMode.checked ? localStorage.getItem('morseVoiceKeyboard') === 'true' : keyboardOn();
+      }
       function renderKeyboards() {
         const on = keyboardOn();
+        const voice = voiceMode.checked;
+        // Avec la voix, le clavier de révision est coupé, sauf si on le réactive.
+        const quickOn = voice ? localStorage.getItem('morseVoiceKeyboard') === 'true' : on;
+        document.querySelector('#keyboardMode').checked = quickOn;
         const chars = [...selectedLetters, ...selectedDigits, ...selectedPunct];
         const key = (label, overline) => `<button type="button" data-key="${label}"><span class="${overline ? 'overline' : ''}">${label}</span></button>`;
         const practiceKeys = document.querySelector('#practiceKeys');
@@ -823,22 +870,26 @@
         quickKeys.innerHTML = chars.map(c => key(c)).join('') + selectedProsigns.map(label => key(label, label !== 'II')).join('');
         quickKeys.querySelectorAll('button').forEach(button => { button.disabled = quickAnswer.disabled; });
         practiceKeys.hidden = !on;
-        quickKeys.hidden = !on || !quickActive;
+        quickKeys.hidden = !quickOn || !quickActive;
         // « none » empêche le clavier du téléphone de s'ouvrir.
         answer.inputMode = on ? 'none' : 'text';
-        quickAnswer.inputMode = on || (touchScreen && document.querySelector('#voiceMode').checked) ? 'none' : 'text';
-        document.body.classList.toggle('touch-keys', on && touchScreen);
-        if (on) quickProsignOptions.hidden = true;
+        quickAnswer.inputMode = quickOn || (touchScreen && voice) ? 'none' : 'text';
+        document.body.classList.toggle('touch-keys', (quickOn || voice) && touchScreen);
+        if (quickOn || voice) quickProsignOptions.hidden = true;
         else quickProsignOptions.hidden = selectedProsigns.length === 0;
       }
       function setQuickResponseEnabled(enabled) {
-        document.querySelector('#quickKeys').hidden = !keyboardOn() || !quickActive;
+        document.querySelector('.voice-row').hidden = quickActive && !voiceMode.checked;
+        document.querySelector('#quickKeys').hidden = !quickKeyboardOn() || !quickActive;
         document.querySelectorAll('#quickKeys button').forEach(button => { button.disabled = !enabled; });
         quickAnswer.disabled = !enabled;
         quickProsignButtons.querySelectorAll('button').forEach(button => { button.disabled = !enabled; });
       }
       function resetForSelection() {
         stopPlayback();
+        tour = null;
+        heldQuick = null;
+        renderTour();
         message = makeMessage();
         answer.value = '';
         feedback.textContent = '';
@@ -1045,8 +1096,9 @@
       async function showQuickSignal(initialDelay, thisRun) {
         const pool = quickPool();
         if (!quickActive || pool.length === 0) return;
-        const waiting = pendingSignal && pool.find(item => item.id === quickTarget?.id);
-        if (waiting) quickTarget = waiting;
+        const waiting = quickMode === 'quick' && pendingSignal && pool.find(item => item.id === quickTarget?.id);
+        if (quickMode === 'tour') quickTarget = tourTarget(pool);
+        else if (waiting) quickTarget = waiting;
         else {
           const others = pool.length > 2 ? pool.filter(item => item.id !== quickTarget?.id) : pool;
           quickTarget = weightedPick(others, item => item.id);
@@ -1093,7 +1145,7 @@
         quickLamp.classList.remove('on');
         quickLamp.setAttribute('aria-label', 'Lampe éteinte');
         setQuickResponseEnabled(false);
-        quickStart.textContent = '↻ Reprendre la révision';
+        quickStart.textContent = quickMode === 'tour' ? '▶ Reprendre le tour' : '↻ Reprendre la révision';
         quickLampLabel.textContent = '';
         if (pendingSignal) { stats.quick.skipped++; saveStats(); }
       }
@@ -1117,7 +1169,7 @@
         quickStarted = true;
         startMic();
         showQuickSignal(initialDelay, thisRun);
-        if (document.body.classList.contains('touch-keys')) document.querySelector('.quick-scores').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (document.body.classList.contains('touch-keys')) document.querySelector('.quick-scores:not([hidden])').scrollIntoView({ block: 'start', behavior: 'smooth' });
       }
       function submitQuickAnswer(force = false) {
         if (!quickActive || quickAnswer.disabled) return;
@@ -1139,6 +1191,7 @@
         pendingSignal = false;
         dropMic();
         if (aliases[quickTarget.label] === guess) guess = quickTarget.label;
+        if (quickMode === 'tour') { answerTour(guess, performance.now() - signalReadyAt); return; }
         recordQuick(quickTarget, guess, performance.now() - signalReadyAt);
         if (guess === quickTarget.label) {
           currentStreak++;
@@ -1171,6 +1224,7 @@
           quickStart.textContent = '▶ Relancer une série';
           stopMic();
           document.querySelector('#quickKeys').hidden = true;
+          document.querySelector('.voice-row').hidden = false;
           return;
         }
         const thisRun = quickRunId;
@@ -1179,15 +1233,84 @@
         });
       }
       function selectTab(name) {
-        const names = ['practice', 'quick', 'stats'];
-        names.forEach(item => {
-          document.querySelector(`#${item}Tab`).setAttribute('aria-selected', String(item === name));
-          document.querySelector(`#${item}Panel`).hidden = item !== name;
-        });
+        const names = ['practice', 'quick', 'tour', 'stats'];
+        const panels = { practice: '#practicePanel', quick: '#quickPanel', tour: '#quickPanel', stats: '#statsPanel' };
+        const mode = name === 'tour' ? 'tour' : name === 'quick' ? 'quick' : quickMode;
+        if (quickActive && (name !== mode || mode !== quickMode)) stopQuickReview();
+        if (mode !== quickMode) switchMode(mode);
+        names.forEach(item => document.querySelector(`#${item}Tab`).setAttribute('aria-selected', String(item === name)));
+        new Set(Object.values(panels)).forEach(id => { document.querySelector(id).hidden = id !== panels[name]; });
         document.querySelector('.tabs').style.setProperty('--tab', names.indexOf(name));
-        if (name !== 'quick' && quickActive) stopQuickReview();
         if (name !== 'practice' && playing) stopPlayback();
         if (name === 'stats') renderStats();
+      }
+      function switchMode(mode) {
+        quickMode = mode;
+        if (mode === 'tour') { heldQuick = pendingSignal ? quickTarget : null; pendingSignal = false; }
+        else { if (heldQuick) quickTarget = heldQuick; pendingSignal = Boolean(heldQuick); }
+        const touring = mode === 'tour';
+        document.querySelector('#currentStreak').closest('.quick-scores').hidden = touring;
+        document.querySelector('#tourScores').hidden = !touring;
+        quickFeedback.textContent = '';
+        quickLampLabel.textContent = touring ? 'Chaque signe sélectionné passe une fois, dans le désordre.' : 'Lance la révision quand tu es prêt.';
+        quickStart.textContent = touring ? (tour && !tour.done ? '▶ Reprendre le tour' : '▶ Lancer un tour') : '▶ Lancer la révision';
+        renderTour();
+      }
+      function renderTour() {
+        document.querySelector('#tourProgress').textContent = tour ? `${tour.answered} / ${tour.total}` : '–';
+        document.querySelector('#tourMisses').textContent = tour ? tour.missed.length : 0;
+      }
+      function shuffle(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        return list;
+      }
+      // Un passage : la liste est mélangée au départ, puis consommée signe par signe.
+      function tourTarget(pool) {
+        if (!tour || tour.done) {
+          tour = { queue: shuffle([...pool]), total: pool.length, answered: 0, missed: [], current: null, time: 0, done: false };
+          quickFeedback.textContent = '';
+        }
+        tour.current ||= tour.queue.shift();
+        renderTour();
+        return tour.current;
+      }
+      function answerTour(guess, ms) {
+        const ok = guess === quickTarget.label;
+        recordChar(quickTarget.id, ok, guess, ms < 60000 ? ms : null);
+        tour.current = null;
+        tour.answered++;
+        tour.time += Math.min(ms, 60000);
+        if (ok) { quickFeedback.textContent = 'Exact !'; quickFeedback.className = 'good'; playSuccessSound(1); }
+        else {
+          tour.missed.push(displayTarget(quickTarget));
+          quickFeedback.textContent = `Raté : c’était ${displayTarget(quickTarget)}.`;
+          quickFeedback.className = 'bad';
+          playFailureSound();
+          missedCounts[quickTarget.id] = (Number(missedCounts[quickTarget.id]) || 0) + 1;
+          localStorage.setItem('morseQuickMisses', JSON.stringify(missedCounts));
+          renderMissedCounts();
+        }
+        saveStats();
+        renderTour();
+        if (!tour.queue.length) {
+          tour.done = true;
+          quickActive = false;
+          quickRunId++;
+          stopMic();
+          document.querySelector('#quickKeys').hidden = true;
+          document.querySelector('.voice-row').hidden = false;
+          const average = (tour.time / tour.total / 1000).toFixed(1).replace('.', ',');
+          quickLampLabel.textContent = `Tour terminé : ${tour.total - tour.missed.length} / ${tour.total}, ${average} s par signe.`;
+          quickFeedback.textContent = tour.missed.length ? `À retravailler : ${tour.missed.join(', ')}` : 'Sans faute !';
+          quickFeedback.className = tour.missed.length ? 'bad' : 'good';
+          quickStart.textContent = '▶ Nouveau tour';
+          return;
+        }
+        const thisRun = quickRunId;
+        wait(ok ? 400 : 1000).then(() => { if (quickActive && thisRun === quickRunId) showQuickSignal(false, thisRun); });
       }
       let quickStarted = false;
       speed.addEventListener('input', () => { localStorage.setItem('morseSpeed', speed.value); updateControls(); });
@@ -1228,6 +1351,7 @@
       document.querySelector('#check').addEventListener('click', checkAnswer);
       document.querySelector('#practiceTab').addEventListener('click', () => selectTab('practice'));
       document.querySelector('#quickTab').addEventListener('click', () => selectTab('quick'));
+      document.querySelector('#tourTab').addEventListener('click', () => selectTab('tour'));
       document.querySelector('#statsTab').addEventListener('click', () => selectTab('stats'));
       quickStart.addEventListener('click', startQuickReview);
       soundToggle.addEventListener('click', () => {
@@ -1346,7 +1470,7 @@
       });
       const keyboardMode = document.querySelector('#keyboardMode');
       keyboardMode.checked = keyboardOn();
-      keyboardMode.addEventListener('change', () => { localStorage.setItem('morseKeyboard', keyboardMode.checked); renderKeyboards(); });
+      keyboardMode.addEventListener('change', () => { localStorage.setItem(voiceMode.checked ? 'morseVoiceKeyboard' : 'morseKeyboard', keyboardMode.checked); renderKeyboards(); });
       document.querySelector('#quickKeys').addEventListener('click', event => {
         const button = event.target.closest('button[data-key]');
         if (button) submitQuickChoice(button.dataset.key);
@@ -1361,6 +1485,7 @@
       } else voiceMode.checked = localStorage.getItem('morseVoice') === 'true';
       voiceMode.addEventListener('change', () => {
         localStorage.setItem('morseVoice', voiceMode.checked);
+        localStorage.removeItem('morseVoiceKeyboard');
         if (!voiceMode.checked) { stopMic(); voiceStatus.textContent = 'Alphabet OTAN : « Alpha », « Bravo »…'; }
         else if (quickActive) startMic();
         renderKeyboards();
