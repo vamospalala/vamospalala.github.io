@@ -908,6 +908,8 @@
       function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
       function pulseDuration(mark, unit) { return unit * (mark === '-' ? 3.1 : 0.94); }
       function prepareAudioContext() {
+        // Réponse vocale : silence complet en révision rapide et en tour complet.
+        if (voiceMode.checked && !document.querySelector('#quickPanel').hidden) return null;
         if (!soundEnabled && !morseAudioMode.checked) return null;
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return null;
@@ -1486,10 +1488,14 @@
       voiceMode.addEventListener('change', () => {
         localStorage.setItem('morseVoice', voiceMode.checked);
         localStorage.removeItem('morseVoiceKeyboard');
+        soundToggle.hidden = voiceMode.checked;
+        morseAudioMode.closest('label').hidden = voiceMode.checked;
         if (!voiceMode.checked) { stopMic(); voiceStatus.textContent = 'Alphabet OTAN : « Alpha », « Bravo »…'; }
         else if (quickActive) startMic();
         renderKeyboards();
       });
+      soundToggle.hidden = voiceMode.checked;
+      morseAudioMode.closest('label').hidden = voiceMode.checked;
       message = makeMessage();
       updateControls();
       renderLetterPicker();
